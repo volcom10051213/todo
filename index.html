@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Supabase ToDo</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="hero card">
+        <div>
+          <p class="eyebrow">Supabase ToDo</p>
+          <h1>シンプルなタスク管理</h1>
+          <p class="hero-copy">
+            Supabaseに保存されるToDoアプリです。タスク追加・編集・完了切替・削除に対応し、未完了と完了済みを分けて表示します。
+          </p>
+        </div>
+        <button id="refreshButton" class="secondary-button" type="button">再読み込み</button>
+      </section>
+
+      <section class="card setup-card">
+        <div class="section-header">
+          <div>
+            <h2>Supabase接続設定</h2>
+            <p>URLとAnon Keyを入力すると、この画面から直接Supabaseに接続できます。</p>
+          </div>
+          <span id="connectionBadge" class="badge badge-muted">未接続</span>
+        </div>
+        <form id="configForm" class="config-form">
+          <label>
+            <span>Supabase URL</span>
+            <input id="supabaseUrl" name="supabaseUrl" type="url" placeholder="https://xxxx.supabase.co" />
+          </label>
+          <label>
+            <span>Supabase Anon Key</span>
+            <textarea id="supabaseAnonKey" name="supabaseAnonKey" rows="3" placeholder="eyJhbGciOi..."></textarea>
+          </label>
+          <div class="config-actions">
+            <button class="primary-button" type="submit">接続情報を保存</button>
+            <button id="clearConfigButton" class="ghost-button" type="button">設定をクリア</button>
+          </div>
+        </form>
+        <p class="note">
+          ※ 匿名利用のMVPを想定しています。将来的に認証を追加する場合は、`user_id` とRLSポリシーを有効にしてください。
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="section-header">
+          <div>
+            <h2>タスク追加</h2>
+            <p>入力後に追加ボタンを押すと、Supabaseの <code>todos</code> テーブルに保存します。</p>
+          </div>
+          <span id="loadingIndicator" class="badge badge-muted">待機中</span>
+        </div>
+        <form id="todoForm" class="todo-form">
+          <input
+            id="todoInput"
+            name="title"
+            type="text"
+            maxlength="120"
+            placeholder="例: 買い物に行く"
+            autocomplete="off"
+            required
+          />
+          <button class="primary-button" type="submit">追加</button>
+        </form>
+      </section>
+
+      <section class="card filters-card">
+        <div class="section-header">
+          <div>
+            <h2>表示設定</h2>
+            <p>作成日順の並び替えと未完了のみ表示を切り替えられます。</p>
+          </div>
+        </div>
+        <div class="filters">
+          <label>
+            <span>並び順</span>
+            <select id="sortSelect">
+              <option value="desc">新しい順</option>
+              <option value="asc">古い順</option>
+            </select>
+          </label>
+          <label class="checkbox-label">
+            <input id="hideCompletedCheckbox" type="checkbox" />
+            <span>未完了のみ表示</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="board">
+        <article class="card list-card">
+          <div class="section-header">
+            <div>
+              <h2>未完了</h2>
+              <p id="activeCount">0件</p>
+            </div>
+          </div>
+          <ul id="activeList" class="todo-list"></ul>
+          <p id="activeEmpty" class="empty-state">未完了タスクはありません。</p>
+        </article>
+
+        <article class="card list-card">
+          <div class="section-header">
+            <div>
+              <h2>完了済み</h2>
+              <p id="completedCount">0件</p>
+            </div>
+          </div>
+          <ul id="completedList" class="todo-list"></ul>
+          <p id="completedEmpty" class="empty-state">完了済みタスクはありません。</p>
+        </article>
+      </section>
+
+      <p id="statusMessage" class="status-message" aria-live="polite"></p>
+    </main>
+
+    <template id="todoItemTemplate">
+      <li class="todo-item">
+        <label class="todo-main">
+          <input class="toggle-complete" type="checkbox" />
+          <span class="todo-title"></span>
+        </label>
+        <div class="todo-actions">
+          <button class="icon-button edit-button" type="button">編集</button>
+          <button class="icon-button save-button hidden" type="button">保存</button>
+          <button class="icon-button delete-button danger" type="button">削除</button>
+        </div>
+      </li>
+    </template>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
